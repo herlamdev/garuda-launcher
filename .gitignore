@@ -1,0 +1,6 @@
+dist/
+release/
+*.log
+*.bak*
+*.zip
+signing-key.xml
