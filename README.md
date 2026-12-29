@@ -2,7 +2,7 @@
   <img src="source/launcher/assets/garuda-launcher-logo.png" alt="Garuda Launcher" width="400">
 </p>
 
-<h1 align="center">Garuda Launcher v0.2.1</h1>
+<h1 align="center">Garuda Launcher v0.2.2</h1>
 
 <p align="center">
   <b>Clean Edition (No Mods Included) · Edisi Bersih (Tanpa Mod)</b><br>
@@ -30,10 +30,14 @@
 
 ## Overview
 
-**Garuda Launcher v0.2.1 (Clean Edition)** is a lightweight Windows WPF (C#) launcher paired with the **PGO-optimized `garuda.exe`** compatibility engine (GNU GPL v3.0), shipped completely **mod-free** for maximum stability, zero shader recompilation on upgrades, and full compatibility across Intel and AMD AVX2 processors.
+**Garuda Launcher v0.2.2 (Clean Edition)** is a lightweight Windows WPF (C#) launcher paired with the **PGO-optimized `garuda.exe`** compatibility engine (GNU GPL v3.0), shipped completely **mod-free** for maximum stability, zero shader recompilation on upgrades, and full compatibility across Intel and AMD AVX2 processors.
 
-### Key Highlights in v0.2.1
+### Key Highlights in v0.2.2
 
+- **Long-Session Pool-Full & Physics Crash Guards (`0` Shader Recompile):** Adds lock-free 16-bit pool-full recovery at `title+0x3e425da` and `title+0x3e42a8d` (preventing `0x80000003` long-session crashes and cascading Breakpad OOM crashes), plus `LARP_CCD_PAIR_GUARD` for concurrent physics CCD pair-list lookups.
+- **8 GB WDDM Non-Local VRAM Reclaim & Residency Priority (`LARP_CARD_RECLAIM`):** Monitors WDDM shared-memory demotions via PDH and promotes demoted render-target/RT heaps back into local VRAM, backed by `HIGH` residency priority on AliasPool/RT heaps — preventing prolonged FPS drops and `present_ms` hitch spikes on 8 GB GPUs.
+- **Launcher XeSS FG Frame-Pacing Auto-Guard:** Clamps `LARP_PRESENT_MAX_INFLIGHT > 2` to `2` under XeSS Frame Generation (`LARP_FORCE_PRESENT_INFLIGHT=1` opt-out) so present queues cannot build GPU backlog or VRAM bloat.
+- **Visual Polish (`0` Shader Recompile):** 10 m tree imposter crossfade (`LARP_TREE_FADE`), sharp distant imposter mip-bias sync (`LARP_IMPOSTER_BIAS`), typed null UAV handling, and StickyKeys suppression.
 - **100% Clean & Mod-Free Release:** Ships only the Launcher, dual-CPU PGO Engine (`x86-64-v3` generic + `alderlake` AVX-VNNI), runtime libraries (`SDL3`, `D3D12Core.dll`, MSVC Runtime), visual shader replacements, and the Indonesian/English language pack — zero bundled mods or hooks.
 - **9 Runtime Crash, Visual & Gameplay Precision Guards:**
   - 64-bit event & lock pool allocator (`LARP_EVENT_POOL_GUARD`) — fixes 32-bit bitmask sign-extension & exhaustion crashes.
@@ -49,7 +53,7 @@
 - **Updated Indonesian Subtitle Pack (`666,433+` entries):** Includes `id-ID.lpack` plus `zz_garuda_dialog.json` and `zz_garuda_tambahan.json` (`3,561` Natural/Santai supplemental entries, `0` watermarks).
 - **Auto Setting & Signed Auto-Updater:** Hardware auto-detection, one-click anti-stutter fixes (NVIDIA Unlimited Shader Cache, DirectX cache protection, GPU preference, automatic CPU binary selection), and RSA-3072 cryptographically verified updates with rollback.
 
-## Clean Package Contents (`Garuda-Launcher-0.2.1-win64.zip`)
+## Clean Package Contents (`Garuda-Launcher-0.2.2-win64.zip`)
 
 ```text
 Garuda-Launcher/
@@ -90,7 +94,7 @@ Garuda-Launcher/
 
 For the full illustrated walkthrough, GPU-tier tuning, CLI options, and troubleshooting, read **[TUTORIAL.md](./TUTORIAL.md)**.
 
-1. Download **`Garuda-Launcher-0.2.1-win64.zip`** from [Releases](https://github.com/herlamdev/garuda-launcher/releases/latest) and extract it to a writable SSD folder (e.g. `D:\Garuda-Launcher` — avoid `C:\Program Files`).
+1. Download **`Garuda-Launcher-0.2.2-win64.zip`** from [Releases](https://github.com/herlamdev/garuda-launcher/releases/latest) and extract it to a writable SSD folder (e.g. `D:\Garuda-Launcher` — avoid `C:\Program Files`).
 2. Run **`Garuda-Launcher.exe`** and point **Settings → Game & Location** to your legally owned title directory containing `game_scarlett_master.exe`.
 3. Open **Auto Setting** and click **Fix All** (sets NVIDIA shader cache to Unlimited, protects DirectX cache, selects the optimal `garuda-adl.exe` or `garuda-generic.exe` build for your CPU).
 4. Open **Runtimes** and download the official vendor upscaler/FrameGen runtimes you need (DLSS / FSR / XeSS — downloaded directly from NVIDIA / AMD / Intel and SHA-256 verified).
@@ -108,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File .\build-launcher.ps1 -Out ..\..\release
 ### Packaging a Signed Release (Maintainer)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\make-release.ps1 -Version 0.2.1
+powershell -ExecutionPolicy Bypass -File .\tools\make-release.ps1 -Version 0.2.2
 ```
 
 > Release signing uses a local maintainer RSA-3072 private key (`%USERPROFILE%\.garuda-release\signing-key.xml`) that is never committed to Git.
@@ -120,10 +124,14 @@ powershell -ExecutionPolicy Bypass -File .\tools\make-release.ps1 -Version 0.2.1
 
 ## Ringkasan
 
-**Garuda Launcher v0.2.1 (Edisi Bersih / Tanpa Mod)** adalah launcher Windows WPF (C#) berbahasa Indonesia & Inggris yang dipasangkan dengan engine kompatibilitas **`garuda.exe` hasil kompilasi PGO (Profile-Guided Optimization)** berlisensi GNU GPL v3.0. Edisi ini **100% bersih tanpa mod bawaan** untuk stabilitas maksimal, bebas konflik mod, dan kompatibel penuh di CPU Intel maupun AMD AVX2.
+**Garuda Launcher v0.2.2 (Edisi Bersih / Tanpa Mod)** adalah launcher Windows WPF (C#) berbahasa Indonesia & Inggris yang dipasangkan dengan engine kompatibilitas **`garuda.exe` hasil kompilasi PGO (Profile-Guided Optimization)** berlisensi GNU GPL v3.0. Edisi ini **100% bersih tanpa mod bawaan** untuk stabilitas maksimal, bebas konflik mod, dan kompatibel penuh di CPU Intel maupun AMD AVX2.
 
-### Pembaruan Utama di v0.2.1
+### Pembaruan Utama di v0.2.2
 
+- **Pelindung Crash Pool Penuh Sesi Panjang & Fisika (`0` Recompile Shader):** Menambahkan pemulihan pool lock-free 16-bit di `title+0x3e425da` dan `title+0x3e42a8d` (mencegah crash `0x80000003` pada sesi panjang beserta crash sekunder OOM Breakpad), ditambah `LARP_CCD_PAIR_GUARD` untuk pencarian physics CCD pair-list.
+- **Pemulihan VRAM WDDM 8 GB & Prioritas Residensi (`LARP_CARD_RECLAIM`):** Memantau demosi memori GPU WDDM via PDH lalu mempromosikan kembali heap render-target/RT ke VRAM lokal secara otomatis dengan prioritas residensi `HIGH` — mencegah FPS drop berkepanjangan dan hitch `present_ms` di GPU 8 GB.
+- **Auto-Guard Frame Pacing XeSS FG di Launcher:** Membatasi otomatis `LARP_PRESENT_MAX_INFLIGHT > 2` menjadi `2` saat XeSS Frame Generation aktif (opt-out: `LARP_FORCE_PRESENT_INFLIGHT=1`) agar antrean present GPU tidak menumpuk.
+- **Peningkatan Visual (`0` Recompile Shader):** Crossfade pohon imposter 10 m (`LARP_TREE_FADE`), sinkronisasi mip-bias imposter jarak jauh (`LARP_IMPOSTER_BIAS`), typed null UAV, dan penonaktifan pop-up StickyKeys Windows.
 - **Edisi 100% Bersih (Tanpa Mod):** Hanya menyertakan Launcher, dual build Engine PGO (`x86-64-v3` generik + `alderlake` AVX-VNNI), library runtime resmi (`SDL3`, `D3D12Core.dll`, MSVC Runtime), `shader-replace` perbaikan visual, dan paket bahasa Indonesia — **nol** mod/plugin pihak ketiga.
 - **9 Pelindung Crash, Visual & Presisi Gameplay:**
   - Perbaikan allocator 64-bit Event & Lock Pool (`LARP_EVENT_POOL_GUARD`) — mencegah crash akibat bitmask 32-bit atau pool penuh saat beban job berat.
@@ -155,7 +163,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\make-release.ps1 -Version 0.2.1
 
 Untuk panduan langkah demi langkah lengkap, setting rekomendasi per kelas GPU, opsi CLI, dan pemecahan masalah, baca **[TUTORIAL.md](./TUTORIAL.md)**.
 
-1. Unduh **`Garuda-Launcher-0.2.1-win64.zip`** dari halaman [Releases](https://github.com/herlamdev/garuda-launcher/releases/latest) lalu ekstrak ke folder SSD yang bisa ditulisi (contoh `D:\Garuda-Launcher` — hindari `C:\Program Files`).
+1. Unduh **`Garuda-Launcher-0.2.2-win64.zip`** dari halaman [Releases](https://github.com/herlamdev/garuda-launcher/releases/latest) lalu ekstrak ke folder SSD yang bisa ditulisi (contoh `D:\Garuda-Launcher` — hindari `C:\Program Files`).
 2. Jalankan **`Garuda-Launcher.exe`**, lalu arahkan **Pengaturan → Game & Lokasi** ke folder game asli milik Anda yang berisi `game_scarlett_master.exe`.
 3. Buka tab **Auto Setting** lalu tekan **Perbaiki Semua** (mengatur cache shader NVIDIA ke Unlimited, melindungi cache DirectX, dan memilih otomatis `garuda-adl.exe` / `garuda-generic.exe` sesuai CPU Anda).
 4. Buka halaman **Runtimes** dan unduh runtime resmi vendor yang dibutuhkan (DLSS / FSR / XeSS — diunduh langsung dari server resmi NVIDIA / AMD / Intel dengan cek SHA-256).

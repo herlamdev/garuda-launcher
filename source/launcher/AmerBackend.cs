@@ -1323,11 +1323,21 @@ namespace GarudaLauncher
             if (!preload)
             {
                 // Auto-guard known conflicting overrides that degrade frame pacing or trigger VRAM spill on 8 GB GPUs.
-                // Explicit opt-in escape hatches: LARP_FORCE_REFLEX_WITH_XEFG=1 / LARP_FORCE_STREAM_OUTPUT_DETAIL=1.
-                if (fg >= 2 && string.Equals(FgGenerator(cfg, fg), "xess", StringComparison.OrdinalIgnoreCase)
-                    && IsTruthyEnv(e, "LARP_REFLEX_WITH_XEFG") && !IsTruthyEnv(e, "LARP_FORCE_REFLEX_WITH_XEFG"))
+                // Explicit opt-in escape hatches: LARP_FORCE_REFLEX_WITH_XEFG=1 / LARP_FORCE_STREAM_OUTPUT_DETAIL=1 / LARP_FORCE_PRESENT_INFLIGHT=1.
+                if (fg >= 2 && string.Equals(FgGenerator(cfg, fg), "xess", StringComparison.OrdinalIgnoreCase))
                 {
-                    e.Remove("LARP_REFLEX_WITH_XEFG");
+                    if (IsTruthyEnv(e, "LARP_REFLEX_WITH_XEFG") && !IsTruthyEnv(e, "LARP_FORCE_REFLEX_WITH_XEFG"))
+                        e.Remove("LARP_REFLEX_WITH_XEFG");
+                    // Under XeSS FG, in-flight > 2 piles up GPU backlog, inflates VRAM, and spikes present_ms (host.rs paced_in_flight).
+                    string infVal;
+                    int infParsed;
+                    if (!IsTruthyEnv(e, "LARP_FORCE_PRESENT_INFLIGHT")
+                        && e.TryGetValue("LARP_PRESENT_MAX_INFLIGHT", out infVal)
+                        && int.TryParse((infVal ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out infParsed)
+                        && infParsed > 2)
+                    {
+                        e["LARP_PRESENT_MAX_INFLIGHT"] = "2";
+                    }
                 }
                 if (vram > 0 && vram <= 8704
                     && IsTruthyEnv(e, "LARP_STREAM_OUTPUT_DETAIL") && !IsTruthyEnv(e, "LARP_FORCE_STREAM_OUTPUT_DETAIL"))

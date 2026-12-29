@@ -4,6 +4,46 @@ All notable changes to **Garuda Launcher** and **`garuda.exe`** are documented i
 
 ---
 
+## [0.2.2] - 2026-12-29
+
+### English
+
+**Long-Session Crash & 8 GB VRAM FPS-Drop Fix · Zero Shader Recompile**
+
+- **Long-Session Pool-Full Crash Guards (`poolfull.rs` — `0` Shader Recompile):**
+  - Guards the 16-bit lock-free element pool trap at `title+0x3e425da` (`[title+0x98d26a0]`, backing SwissTable `[title+0x98d26c0]`) and sibling pool trap at `title+0x3e42a8d` (`[title+0x98cc208]`), returning `NULL` cleanly to their callers instead of hitting `int3` (`0x80000003`) after long gameplay sessions (also eliminating cascading Breakpad heap-OOM crashes at `title+0x22106e0`).
+  - Preserves ABA-tagged 16-bit freelist head detection (`head & 0xFFFF == 0xFFFE`) and logs counted empty takes (`1, 2, 4, 8, ...`).
+- **8 GB WDDM Non-Local VRAM Reclaim & Stability Ports (Clancy 3.1.3 + PengVIn 0.3.2-hotfix, `RUNTIME_ONLY` — `0` Shader Recompile):**
+  - `LARP_CARD_RECLAIM`: Background PDH monitor (`\GPU Process Memory\Shared Usage`) detects WDDM-demoted render-target/RT heaps on 8 GB GPUs and promotes them back to local VRAM in batches (`Evict` + `MakeResident` while GPU queues are idle), preventing permanent mid-session FPS drops.
+  - `LARP_RESIDENCY_ALIAS_POOL`: Elevates alias-pool & RT heaps to `HIGH` residency priority so WDDM prefers evicting streaming textures over active render targets.
+  - `LARP_CCD_PAIR_GUARD`: Guards concurrent physics CCD pair-list lookups against crashes.
+  - `LARP_TREE_FADE` (`10 m` default) & `LARP_IMPOSTER_BIAS`: Smoother tree imposter-to-3D crossfade and sharper distant imposter mip-bias sync.
+  - Typed null UAV handling and Windows StickyKeys suppression while playing.
+- **Launcher XeSS FG Frame-Pacing Auto-Guard (`AmerBackend.cs`):**
+  - Automatically clamps `LARP_PRESENT_MAX_INFLIGHT > 2` to `2` when XeSS Frame Generation is active (matching `host.rs`'s `paced_in_flight` default; explicit opt-out via `LARP_FORCE_PRESENT_INFLIGHT=1`), preventing GPU present-queue backlog, `present_ms` hitch spikes, and extra VRAM pressure.
+- **Updated Dual-CPU PGO Engine Builds:**
+  - Both `garuda-generic.exe` (`x86-64-v3` PGO) and `garuda-adl.exe` (`alderlake` AVX-VNNI PGO) rebuilt with all `v0.2.2` guards and zero shader cache invalidation (`without_a_stored_shader=0`).
+
+### Bahasa Indonesia
+
+**Perbaikan Crash Sesi Panjang & FPS Drop VRAM 8 GB · 0 Recompile Shader**
+
+- **Pelindung Crash Pool Penuh Sesi Panjang (`poolfull.rs` — `0` Recompile Shader):**
+  - Melindungi trap pool lock-free 16-bit di `title+0x3e425da` (`[title+0x98d26a0]`, backing SwissTable `[title+0x98d26c0]`) dan sibling pool di `title+0x3e42a8d` (`[title+0x98cc208]`), mengembalikan `NULL` secara bersih ke pemanggil alih-alih mengeksekusi `int3` (`0x80000003`) setelah sesi bermain panjang (sekaligus menghilangkan crash sekunder OOM Breakpad di `title+0x22106e0`).
+  - Mendukung pengecekan freelist 16-bit bertag ABA (`head & 0xFFFF == 0xFFFE`) serta mencatat hitungan empty-take (`1, 2, 4, 8, ...`).
+- **Pemulihan VRAM WDDM 8 GB & Port Stabilitas (Clancy 3.1.3 + PengVIn 0.3.2-hotfix, `RUNTIME_ONLY` — `0` Recompile Shader):**
+  - `LARP_CARD_RECLAIM`: Monitor PDH background (`\GPU Process Memory\Shared Usage`) mendeteksi heap render-target/RT yang ter-demote WDDM ke RAM sistem pada GPU 8 GB lalu mempromosikannya kembali ke VRAM lokal secara batch (`Evict` + `MakeResident` saat antrean GPU idle), mencegah FPS turun permanen di tengah sesi.
+  - `LARP_RESIDENCY_ALIAS_POOL`: Menaikkan prioritas residensi heap AliasPool & RT ke `HIGH` agar WDDM tidak memindahkan render target aktif ke system RAM.
+  - `LARP_CCD_PAIR_GUARD`: Melindungi pencarian physics CCD pair-list dari crash konkurensi.
+  - `LARP_TREE_FADE` (bawaan `10 m`) & `LARP_IMPOSTER_BIAS`: Transisi crossfade pohon imposter-ke-3D lebih halus dan sinkronisasi mip-bias imposter jarak jauh lebih tajam.
+  - Penanganan typed null UAV dan penonaktifan pop-up StickyKeys Windows selama bermain.
+- **Auto-Guard Frame Pacing XeSS FG di Launcher (`AmerBackend.cs`):**
+  - Otomatis membatasi `LARP_PRESENT_MAX_INFLIGHT > 2` menjadi `2` saat XeSS Frame Generation aktif (opt-out eksplisit via `LARP_FORCE_PRESENT_INFLIGHT=1`), mencegah antrean present GPU menumpuk, lonjakan hitch `present_ms`, dan pembengkakan VRAM.
+- **Pembaruan Dual-CPU Engine PGO:**
+  - Kedua build `garuda-generic.exe` (`x86-64-v3` PGO) dan `garuda-adl.exe` (`alderlake` AVX-VNNI PGO) dibuild ulang dengan seluruh perbaikan `v0.2.2` tanpa invalidasi shader cache (`without_a_stored_shader=0`).
+
+---
+
 ## [0.2.1] - 2026-12-29
 
 ### English
